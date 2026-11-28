@@ -1,7 +1,7 @@
 --[[
 Author     Ziffixture (74087102)
 Date       11/27/2026 (MM/DD/YYYY)
-Version    1.1.0
+Version    1.1.1
 ]]
 
 
@@ -37,19 +37,16 @@ end
 function SimpleDrag2D.new(container: GuiObject, axes: Vector2): SimpleDrag2D
 	local self = setmetatable({}, SimpleDrag2D) :: SimpleDrag2D
 
-	self.Connections = {}
+	self._Dragging    = false
+	self._Connections = {}
 
-	self.XAxis  = axes.X == 1
-	self.YAxis  = axes.Y == 1
-	self.XScale = 0
-	self.YScale = 0
-
-	self.Dragging  = false
+	self._XAxis          = axes.X == 1
+	self._YAxis          = axes.Y == 1
+	self._Container      = container
+	self._IgnoreGuiInset = false
+	
 	self.Dragged   = Signal.new()
 	self.Released  = Signal.new()
-	self.Container = container
-
-	self.IgnoreGuiInset = false
 
 	self:SetDragInstigator(container)
 
@@ -59,7 +56,7 @@ end
 function SimpleDrag2D:GetMouseLocation(): Vector2
 	local mouseLocation = UserInputService:GetMouseLocation()
 
-	if not self.IgnoreGuiInset then
+	if not self._IgnoreGuiInset then
 		mouseLocation -= GuiService:GetGuiInset()
 	end
 
@@ -69,18 +66,21 @@ end
 function SimpleDrag2D:GetDragPosition(): Vector2
 	local mouseLocation = self:GetMouseLocation()
 
-	local absoluteContainerSize     = self.Container.AbsoluteSize
-	local absoluteContainerPosition = self.Container.AbsolutePosition
-
-	if self.XAxis then
-		self.XScale = math.clamp(mouseLocation.X - absoluteContainerPosition.X, 0, absoluteContainerSize.X) / absoluteContainerSize.X
+	local absoluteContainerSize     = self._Container.AbsoluteSize
+	local absoluteContainerPosition = self._Container.AbsolutePosition
+	
+	local xScale = 0
+	local yScale = 0
+	
+	if self._XAxis then
+		xScale = math.clamp(mouseLocation.X - absoluteContainerPosition.X, 0, absoluteContainerSize.X) / absoluteContainerSize.X
 	end
 
-	if self.YAxis then
-		self.YScale = math.clamp(mouseLocation.Y - absoluteContainerPosition.Y, 0, absoluteContainerSize.Y) / absoluteContainerSize.Y
+	if self._YAxis then
+		yScale = math.clamp(mouseLocation.Y - absoluteContainerPosition.Y, 0, absoluteContainerSize.Y) / absoluteContainerSize.Y
 	end
 
-	return Vector2.new(self.XScale, self.YScale)
+	return Vector2.new(xScale, yScale)
 end
 
 function SimpleDrag2D:SetDragInstigator(instigator: GuiObject)
@@ -93,16 +93,16 @@ function SimpleDrag2D:SetDragInstigator(instigator: GuiObject)
 	end
 
 	local function onDragStarted()
-		if self.Dragging then
+		if self._Dragging then
 			return
 		end
 
-		self.Connections[1] = onInput(UserInputService.TouchEnded, onDragEnded, Enum.UserInputType.Touch)
-		self.Connections[2] = onInput(UserInputService.InputEnded, onDragEnded, Enum.UserInputType.MouseButton1)
+		self._Connections[1] = onInput(UserInputService.TouchEnded, onDragEnded, Enum.UserInputType.Touch)
+		self._Connections[2] = onInput(UserInputService.InputEnded, onDragEnded, Enum.UserInputType.MouseButton1)
 
-		self.Connections[3] = onInput(UserInputService.TouchMoved,   onDragged, Enum.UserInputType.Touch)
-		self.Connections[4] = onInput(UserInputService.InputChanged, onDragged, Enum.UserInputType.MouseMovement)
-		
+		self._Connections[3] = onInput(UserInputService.TouchMoved,   onDragged, Enum.UserInputType.Touch)
+		self._Connections[4] = onInput(UserInputService.InputChanged, onDragged, Enum.UserInputType.MouseMovement)
+
 		onDragged()
 	end
 
@@ -111,50 +111,47 @@ function SimpleDrag2D:SetDragInstigator(instigator: GuiObject)
 end
 
 function SimpleDrag2D:SetIgnoreGuiInset(ignore: boolean)
-	self.IgnoreGuiInset = ignore
+	self._IgnoreGuiInset = ignore
 end
 
 function SimpleDrag2D:Drag()
-	self.Dragging = true
+	self._Dragging = true
 
 	self.Dragged:Fire(self:GetDragPosition())
 end
 
 function SimpleDrag2D:Release()
-	if not self.Dragging then
+	if not self._Dragging then
 		return
 	end
-	
-	self.Dragging = false
 
-	for index = 1, #self.Connections do
-		self.Connections[index]:Disconnect()
-		self.Connections[index] = nil
+	self._Dragging = false
+
+	for index = 1, #self._Connections do
+		self._Connections[index]:Disconnect()
+		self._Connections[index] = nil
 	end
-	
+
 	self.Released:Fire(self:GetDragPosition())
 end
 
 function SimpleDrag2D:IsDragging(): boolean
-	return self.Dragging
+	return self._Dragging
 end
 
 
 
 export type SimpleDrag2D = {
-	Connections : {RBXScriptConnection},
+	_Dragging    : boolean,
+	_Connections : {RBXScriptConnection},
 
-	XAxis  : boolean,
-	YAxis  : boolean,
-	XScale : number,
-	YScale : number,
-
-	Dragging  : boolean,
-	Dragged   : any,
-	Released  : any,
-	Container : GuiObject,
-
-	IgnoreGuiInset : boolean,
+	_XAxis          : boolean,
+	_YAxis          : boolean,
+	_IgnoreGuiInset : boolean,
+	_Container      : GuiObject,
+	
+	Dragged  : Signal.Signal<Vector2>,
+	Released : Signal.Signal<Vector2>,
 
 	SetDragInstigator : (self: SimpleDrag2D, instigator: GuiObject) -> (),
 	SetIgnoreGuiInset : (self: SimpleDrag2D, ignore: boolean) -> (),
@@ -162,8 +159,8 @@ export type SimpleDrag2D = {
 	GetMouseLocation : (self: SimpleDrag2D) -> Vector2,
 	GetDragPosition  : (self: SimpleDrag2D) -> Vector2,
 
-	Drag    : (self: SimpleDrag2D) -> (Vector2),
-	Release : (self: SimpleDrag2D) -> (Vector2),
+	Drag    : (self: SimpleDrag2D) -> (),
+	Release : (self: SimpleDrag2D) -> (),
 
 	IsDragging : (self: SimpleDrag2D) -> boolean,
 }
