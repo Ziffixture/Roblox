@@ -24,7 +24,7 @@ SimpleDrag2D.__index = SimpleDrag2D
 
 local function onInput(event: RBXScriptSignal, callback: () -> (), inputType: Enum.UserInputType, inputState: Enum.UserInputState?): RBXScriptConnection	
 	return event:Connect(function(input: InputObject)
-		if inputState and input.UserInputState ~= inputState then
+		if input.UserInputState ~= inputState then
 			return
 		end
 
