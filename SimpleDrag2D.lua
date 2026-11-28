@@ -6,6 +6,7 @@ Version    1.1.1
 
 
 
+--!strict
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService  = game:GetService("UserInputService")
 local GuiService        = game:GetService("GuiService")
