@@ -11,8 +11,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService  = game:GetService("UserInputService")
 
 
-local Vendor = ReplicatedStorage:WaitForChild("Vendor")
-local Trie   = require(Vendor:WaitForChild("Trie"))
+local Vendor = ReplicatedStorage.Vendor
+local Trie   = require(Vendor.Trie)
 
 
 local SUGGESTION_THRESHOLD = 3
