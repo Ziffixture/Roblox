@@ -12,9 +12,9 @@ local RunService        = game:GetService("RunService")
 local Players           = game:GetService("Players")
 
 
-local Vendor  = workspace:WaitForChild("Vendor")
-local Connect = require(Vendor:WaitForChild("Connect")) -- https://github.com/SolarScuffle-Bot/ConnectUtil
-local Signal  = require(Vendor:WaitForChild("Signal")) -- https://github.com/Data-Oriented-House/LemonSignal
+local Vendor  = ReplicatedStorage.Vendor
+local Connect = require(Vendor.Connect) -- https://github.com/SolarScuffle-Bot/ConnectUtil
+local Signal  = require(Vendor.Signal) -- https://github.com/Data-Oriented-House/LemonSignal
 
 
 local PlayerTracker = {}
