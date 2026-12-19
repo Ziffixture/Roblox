@@ -61,7 +61,7 @@ local damageHistories: DamageHistories = {}
 
 
 --[[
-@param     DamageHistory    damageHistory    | The damage history in which the damage token is appeneded to.
+@param     DamageHistory    damageHistory    | The damage history in which the damage token is appended to.
 @param     DamageToken      damageToken      | The damage token to append.
 @return    void
 
@@ -254,16 +254,17 @@ function KillsService.trackDamage(player: Player)
 		return
 	end
 
-	local damageHistory = initializeDamageHistory(humanoid)
-
+	local damageHistory  = initializeDamageHistory(humanoid)
 	local previousHealth = humanoid.Health
 	local previousToken  = nil
 
-	humanoid.HealthChanged:Connect(function(newHealth: number)
-		local latestToken = damageHistory.Tokens[#damageHistory.Tokens]
-				
+	local function getLatestToken()
+		return damageHistory.Tokens[#damageHistory.Tokens]
+	end
+
+	local function onHealthChanged(newHealth: number)
 		local healthDifference = math.abs(newHealth - previousHealth)
-		local wasDamageClaimed = previousToken ~= latestToken
+		local wasDamageClaimed = previousToken ~= getLatestToken()
 		local healed           = newHealth > previousHealth
 	
 		if healed then
@@ -277,16 +278,20 @@ function KillsService.trackDamage(player: Player)
 		end
 	
 		previousHealth = newHealth
-		previousToken  = latestToken
-	end)
+		previousToken  = getLatestToken()
+	end
 
-	humanoid.Died:Once(function()
+	local function onDied()
 		KillsService.PlayerKilled:Fire(player, buildDeathSummary(damageHistory))
-	end)
+	end
 
-	humanoid.Destroying:Once(function()
+	local function onDestroying()
 		damageHistories[humanoid] = nil
-	end)
+	end
+
+	humanoid.HealthChanged:Connect(onHealthChanged)
+	humanoid.Died:Once(onDied)
+	humanoid.Destroying:Once(onDestroying)
 end
 
 
