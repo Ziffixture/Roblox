@@ -96,10 +96,10 @@ function CallerPrototype.CanDial(self: Caller, recipient: Caller): boolean
 		return false
 	end
 	
-	local available    = recipient._Accepting
-	local accomodating = #recipient._Receiving < Configuration.MaxReceiving.Value
+	local available     = recipient._Accepting
+	local accommodating = #recipient._Receiving < Configuration.MaxReceiving.Value
 	
-	return available and accomodating
+	return available and accommodating
 end
 
 function CallerPrototype.CanAccept(self: Caller, caller: Caller): boolean
@@ -291,8 +291,8 @@ export type Caller = {
 	Propagate    : (self: Caller, ...any) -> (),
 	PropagateAll : (self: Caller, ...any) -> (),
 
-	CanDial   : (self: Caller, recipient: Caller) -> (),
-	CanAccept : (self: Caller, caller: Caller) -> (),
+	CanDial   : (self: Caller, recipient: Caller) -> boolean,
+	CanAccept : (self: Caller, caller: Caller) -> boolean,
 
 	Dial           : (self: Caller, recipient: Caller) -> (),
 	Accept         : (self: Caller, caller: Caller) -> (),
