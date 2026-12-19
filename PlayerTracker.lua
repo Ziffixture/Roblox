@@ -177,6 +177,10 @@ end
 Ceases updating the PlayerTracker.
 ]]
 function PlayerTracker:StopTracking()
+	if not self._IsTracking then then
+		return
+	end
+	
 	self._IsTracking = false
 	self._Tray.TrackingConnection:Disconnect()
 end
