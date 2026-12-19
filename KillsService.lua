@@ -1,7 +1,7 @@
 --[[
 Author     Ziffixture (74087102)
 Date       12/19/2026 (MM/DD/YYYY)
-Version    1.2.2
+Version    1.2.3
 ]]
 
 
@@ -86,6 +86,27 @@ local function initializeDamageHistory(humanoid: Humanoid): DamageHistory
 	damageHistories[humanoid] = damageHistory
 
 	return damageHistory
+end
+
+--[[
+@param     DamageHistory    damageHistory    | The damage history to absorb the healing.
+@param     number           amount           | The amount of health that was restored.
+@return    void
+
+Reduces the oldest damage token by the amount healed, discarding it once fully reclaimed.
+]]
+local function absorbHeal(damageHistory: DamageHistory, amount: number)
+	local oldestToken = damageHistory.Tokens[1]
+	if not oldestToken then
+		return
+	end
+
+	oldestToken.Damage -= amount
+	if oldestToken.Damage > 0 then
+		return
+	end
+
+	table.remove(damageHistory.Tokens, 1)
 end
 
 
@@ -239,25 +260,22 @@ function KillsService.trackDamage(player: Player)
 	local previousToken  = nil
 
 	humanoid.HealthChanged:Connect(function(newHealth: number)
-		local oldestToken = damageHistory.Tokens[1]
 		local latestToken = damageHistory.Tokens[#damageHistory.Tokens]
-
+				
 		local healthDifference = math.abs(newHealth - previousHealth)
-
-		if oldestToken and newHealth > previousHealth then
-			oldestToken.Damage -= healthDifference
-			if oldestToken.Damage <= 0 then
-				table.remove(damageHistory.Tokens, 1)
-			end
-		elseif previousToken == latestToken then
-			-- If no new record of damage exists, the damage was caused by an external force.
+		local wasDamageClaimed = previousToken ~= latestToken
+		local healed           = newHealth > previousHealth
+	
+		if healed then
+			absorbHeal(damageHistory, healthDifference)
+		elseif not wasDamageClaimed then
 			appendDamageToken(damageHistory, {
 				Dealer = nil,
 				Damage = healthDifference,
 				Cause  = "Environment",
 			})
 		end
-
+	
 		previousHealth = newHealth
 		previousToken  = latestToken
 	end)
