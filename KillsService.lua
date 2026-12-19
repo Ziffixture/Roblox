@@ -254,7 +254,7 @@ function KillsService.trackDamage(player: Player)
 			appendDamageToken(damageHistory, {
 				Dealer = nil,
 				Damage = healthDifference,
-				Cause  = "Envrionment",
+				Cause  = "Environment",
 			})
 		end
 
