@@ -177,7 +177,7 @@ end
 Ceases updating the PlayerTracker.
 ]]
 function PlayerTracker:StopTracking()
-	if not self._IsTracking then then
+	if not self._IsTracking then
 		return
 	end
 	
