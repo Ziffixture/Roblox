@@ -192,7 +192,7 @@ local function updateRank(player: Player, rank: number): UpdateStatus
 		return "Rejected"	
 	end
 
-	local role = "Unkown"
+	local role = "Unknown"
 
     --[[
     If available, apply the groupRolesCache to compensate for level-jumping
