@@ -1,7 +1,7 @@
 --[[
 Author     Ziffix (74087102)
-Date       08/18/2026 (MM/DD/YYYY)
-Version    2.3.1
+Date       12/19/2026 (MM/DD/YYYY)
+Version    2.3.2
 ]]
 
 
@@ -266,7 +266,7 @@ function MonetizationService.awaitAssetsAsync(assetIds: {number})
 	end
 
 	for _, assetId in assetIds do
-		if MonetizationService.isAsset(assetId) then
+		if not MonetizationService.isAsset(assetId) then
 			MonetizationService.listenForAssetRegistered(assetId, try_resume)
 
 			tasks += 1
