@@ -25,7 +25,7 @@ type ObjectPool<T> = {
 
 
 
-local function object_pool<T>(prefab: T & Instance, on_recycle: ((T) -> ())?): T
+local function object_pool<T>(prefab: T & Instance, on_recycle: ((T) -> ())?): ObjectPool<T>
     local pool = {} :: ObjectPool<T>
     
     local size     = 0
