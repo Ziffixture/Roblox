@@ -1,7 +1,7 @@
 --[[
 Author     Ziffixture (74087102)
-Date       06/12/2025 (MM/DD/YYYY)
-Version    1.1.4
+Date       12/19/2026 (MM/DD/YYYY)
+Version    1.1.5
 ]]
 
 
@@ -175,7 +175,7 @@ function CallerPrototype.ReplicateChats(self: Caller)
 		
 		local filteredMessage = tryFilterMessageAsync(message, player) or "Failed to filter."
 
-		Caller.propagateAll("Chatted", player, anonymous, recipient._Player, message)
+		Caller.propagateAll("Chatted", player, anonymous, recipient._Player, filteredMessage)
 	end))
 end
 
