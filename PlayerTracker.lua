@@ -153,7 +153,7 @@ function PlayerTracker:StartTracking()
 	local secondsElapsed = 0
 
 	self._Tray.TrackingConnection = RunService.PostSimulation:Connect(function(deltaTime: number)
-		if self.ScanInterval then
+		if self._ScanInterval then
 			secondsElapsed += deltaTime
 
 			if secondsElapsed >= self._ScanInterval then
