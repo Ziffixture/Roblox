@@ -1,7 +1,7 @@
 --[[
 Author     Ziffixture (74087102)
-Date       05/25/2025 (MM/DD/YYYY)
-Version    1.2.1
+Date       12/19/2026 (MM/DD/YYYY)
+Version    1.2.2
 ]]
 
 
@@ -238,27 +238,19 @@ function KillsService.trackDamage(player: Player)
 	local previousHealth = humanoid.Health
 	local previousToken  = nil
 
-	humanoid.HealthChanged:Connect(function(newHealth)
+	humanoid.HealthChanged:Connect(function(newHealth: number)
+		local oldestToken = damageHistory.Tokens[1]
 		local latestToken = damageHistory.Tokens[#damageHistory.Tokens]
 
 		local healthDifference = math.abs(newHealth - previousHealth)
 
-		if newHealth > previousHealth then
-			local oldestToken = damageHistory.Tokens[1]
-			if not oldestToken then
-				return
-			end
-
+		if oldestToken and newHealth > previousHealth then
 			oldestToken.Damage -= healthDifference
 			if oldestToken.Damage <= 0 then
 				table.remove(damageHistory.Tokens, 1)
 			end
-		else
-			if previousToken ~= latestToken then
-				return
-			end
+		elseif previousToken == latestToken then
 			-- If no new record of damage exists, the damage was caused by an external force.
-
 			appendDamageToken(damageHistory, {
 				Dealer = nil,
 				Damage = healthDifference,
