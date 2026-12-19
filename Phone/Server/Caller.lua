@@ -38,6 +38,8 @@ local function tryFilterMessageAsync(message: string, source: Player): string?
 	local success, response = pcall(function()
 		local result   = TextService:FilterStringAsync(message, source.UserId)
 		local filtered = result:GetNonChatStringForBroadcastAsync()
+
+		return filtered
 	end)
 	
 	if not success then
