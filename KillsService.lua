@@ -88,6 +88,7 @@ local function initializeDamageHistory(humanoid: Humanoid): DamageHistory
 	return damageHistory
 end
 
+
 --[[
 @param     DamageHistory    damageHistory    | The damage history to absorb the healing.
 @param     number           amount           | The amount of health that was restored.
