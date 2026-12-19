@@ -65,7 +65,7 @@ local damageHistories: DamageHistories = {}
 @param     DamageToken      damageToken      | The damage token to append.
 @return    void
 
-Records the damage token as the lastest damage token in the given damage history.
+Records the damage token as the latest damage token in the given damage history.
 ]]
 local function appendDamageToken(damageHistory: DamageHistory, damageToken: DamageToken)
 	table.insert(damageHistory.Tokens, damageToken)
@@ -212,7 +212,7 @@ function KillsService.dealDamage(damageParameters: DamageParameters)
 
 	local attackedHumanoid = PlayerEssentials.getHumanoid(damageParameters.Target)
 	if not attackedHumanoid then
-		warn(`Unable to damage {damageParameters.Target.Name} (Humanoid unavailable)`)
+		warn(`Unable to damage {damageParameters.Target.Name} (Humanoid unavailable)`) unavailable
 
 		return
 	end
@@ -249,7 +249,7 @@ Starts a track record of the player's damage. Reports a summary of this damage u
 function KillsService.trackDamage(player: Player)
 	local humanoid = PlayerEssentials.getHumanoid(player)
 	if not humanoid then
-		warn(`Unable to track {player.Name}'s damage. (Humanoid unvailable)`)
+		warn(`Unable to track {player.Name}'s damage. (Humanoid unavailable)`)
 
 		return
 	end
