@@ -1,7 +1,7 @@
 --[[
 Author     Ziffix (74087102)
-Date       12/19/2026 (MM/DD/YYYY)
-Version    2.3.2
+Date       12/26/2026 (MM/DD/YYYY)
+Version    2.3.7
 ]]
 
 
