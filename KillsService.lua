@@ -213,8 +213,8 @@ function KillsService.dealDamage(damageParameters: DamageParameters)
 
 	local attackedHumanoid = PlayerEssentials.getHumanoid(damageParameters.Target)
 	if not attackedHumanoid then
-		warn(`Unable to damage {damageParameters.Target.Name} (Humanoid unavailable)`) unavailable
-
+		warn(`Unable to damage {damageParameters.Target.Name} (Humanoid unavailable)`)
+		
 		return
 	end
 
