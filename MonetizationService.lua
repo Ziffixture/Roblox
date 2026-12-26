@@ -134,7 +134,7 @@ local function onGamePassPurchaseFinished(player: Instance, gamePassId: number, 
 		tryRunHandler(gamePass, player)
 	end
 
-	tryResumeAssetPromptThreads(
+	tryResumeAssetPromptThread(
 		GAME_PASS, 
 		player, 
 		wasPurchased
@@ -156,7 +156,7 @@ local function onProductPurchaseFinished(receipt: Types.ProductReceipt): Enum.Pr
 		tryRunHandler(product, player, receipt)
 	end
 
-	tryResumeAssetPromptThreads(
+	tryResumeAssetPromptThread(
 		PRODUCT, 
 		player, 
 		wasPurchased
