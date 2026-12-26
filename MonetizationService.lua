@@ -110,10 +110,15 @@ local function tryRunHandler(asset: Types.Asset, ...)
 end
 
 local function tryResumeAssetPromptThread(category: Enum.InfoType, player: Player, wasPurchased: boolean)
-	local thread = categorizedPromptThreads[category][player]
-	if thread then
-		coroutine.resume(thread, wasPurchased)
+	local threads = categorizedPromptThreads[category]
+	local thread  = threads[player]
+	if not thread then
+		return
 	end
+
+	threads[player] = nil
+	
+	coroutine.resume(thread, wasPurchased)
 end
 
 local function onGamePassPurchaseFinished(player: Instance, gamePassId: number, wasPurchased: boolean)
@@ -219,8 +224,6 @@ local function promptAssetPurchaseAsync(category: Enum.InfoType, player: Player,
 	local thread  = coroutine.running()
 	local threads = categorizedPromptThreads[category]
 
-	threads[player] = thread
-
 	local prompt: any
 
 	if category == PRODUCT then
@@ -229,6 +232,7 @@ local function promptAssetPurchaseAsync(category: Enum.InfoType, player: Player,
 		prompt = MarketplaceService.PromptGamePassPurchase
 	end
 
+	threads[player] = thread
 	prompt(MarketplaceService, player, assetId)
 	
 	return coroutine.yield()
