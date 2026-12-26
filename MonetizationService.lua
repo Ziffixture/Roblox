@@ -178,7 +178,6 @@ local function onProductPurchaseFinished(receipt: Types.ProductReceipt): Enum.Pr
 	return wasPurchased and PURCHASE_GRANTED or NOT_PROCESSED_YET
 end
 
--- ProcessReceipt doesn't fire for cancellations. Successful purchases are left to it.
 local function onProductPromptFinished(userId: number, productId: number, wasPurchased: boolean)
 	local player = Players:GetPlayerByUserId(userId :: any)
 	if player and not wasPurchased then
