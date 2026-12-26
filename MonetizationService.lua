@@ -109,16 +109,25 @@ local function tryRunHandler(asset: Types.Asset, ...)
 	end
 end
 
-local function tryResumeAssetPromptThread(category: Enum.InfoType, player: Player, wasPurchased: boolean)
-	local threads = categorizedPromptThreads[category]
-	local thread  = threads[player]
-	if not thread then
+local function tryResumeAssetPromptThread(category: Enum.InfoType, player: Player, assetId: number, wasPurchased: boolean)
+	local prompts = categorizedPromptThreads[category]
+	local pending = prompts[player]
+	if not pending or pending.AssetId ~= assetId then
 		return
 	end
 
-	threads[player] = nil
-	
-	coroutine.resume(thread, wasPurchased)
+	prompts[player] = nil
+
+	task.spawn(pending.Thread, wasPurchased)
+end
+
+local function releasePromptThreads(player: Player)
+	for category, prompts in categorizedPromptThreads do
+		local pending = prompts[player]
+		if pending then
+			tryResumeAssetPromptThread(category, player, pending.AssetId, false)
+		end
+	end
 end
 
 local function onGamePassPurchaseFinished(player: Instance, gamePassId: number, wasPurchased: boolean)
@@ -136,7 +145,8 @@ local function onGamePassPurchaseFinished(player: Instance, gamePassId: number, 
 
 	tryResumeAssetPromptThread(
 		GAME_PASS, 
-		player, 
+		player :: Player, 
+		gamePassId,
 		wasPurchased
 	)
 end
@@ -156,13 +166,24 @@ local function onProductPurchaseFinished(receipt: Types.ProductReceipt): Enum.Pr
 		tryRunHandler(product, player, receipt)
 	end
 
-	tryResumeAssetPromptThread(
-		PRODUCT, 
-		player, 
-		wasPurchased
-	)
+	if player then
+		tryResumeAssetPromptThread(
+			PRODUCT, 
+			player, 
+			receipt.ProductId,
+			wasPurchased
+		)
+	end
 
 	return wasPurchased and PURCHASE_GRANTED or NOT_PROCESSED_YET
+end
+
+-- ProcessReceipt doesn't fire for cancellations. Successful purchases are left to it.
+local function onProductPromptFinished(userId: number, productId: number, wasPurchased: boolean)
+	local player = Players:GetPlayerByUserId(userId :: any)
+	if player and not wasPurchased then
+		tryResumeAssetPromptThread(PRODUCT, player, productId, false)
+	end
 end
 
 local function getPriceInRobuxAsync(assetId: number, infoType: Enum.InfoType): number?
@@ -221,15 +242,12 @@ local function tryRegisterAssetAsync(category: Enum.InfoType, asset: Types.Asset
 end
 
 local function promptAssetPurchaseAsync(category: Enum.InfoType, player: Player, assetId: number): boolean
-	if not MonetizationService.isAsset(assetId) then
+	if not categorizedAssets[category][assetId] then
 		error(`{category.Name} {assetId} does not exist.`)
 
 		return
 	end
 	
-	local thread  = coroutine.running()
-	local threads = categorizedPromptThreads[category]
-
 	local prompt: any
 
 	if category == PRODUCT then
@@ -238,7 +256,11 @@ local function promptAssetPurchaseAsync(category: Enum.InfoType, player: Player,
 		prompt = MarketplaceService.PromptGamePassPurchase
 	end
 
-	threads[player] = thread
+	categorizedPromptThreads[category][player] = {
+		AssetId = assetId,
+		Thread  = coroutine.running(),
+	}
+
 	prompt(MarketplaceService, player, assetId)
 	
 	return coroutine.yield()
@@ -398,9 +420,11 @@ end
 
 
 Players.PlayerRemoving:Connect(deleteCache)
+Players.PlayerRemoving:Connect(releasePromptThreads)
 
 MarketplaceService.ProcessReceipt = onProductPurchaseFinished
 MarketplaceService.PromptGamePassPurchaseFinished:Connect(onGamePassPurchaseFinished)
+MarketplaceService.PromptProductPurchaseFinished:Connect(onProductPromptFinished)
 
 
 type GamePassOwnershipCache = {
@@ -412,7 +436,10 @@ type AssetMap = {
 }
 
 type PromptThreadMap = {
-	[number]: {thread},
+	[Player]: {
+		AssetId : number,
+		Thread  : thread,
+	},
 }
 
 type CategorizedAssets = {
