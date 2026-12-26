@@ -221,6 +221,12 @@ local function tryRegisterAssetAsync(category: Enum.InfoType, asset: Types.Asset
 end
 
 local function promptAssetPurchaseAsync(category: Enum.InfoType, player: Player, assetId: number): boolean
+	if not MonetizationService.isAsset(assetId) then
+		error(`{category.Name} {assetId} does not exist.`)
+
+		return
+	end
+	
 	local thread  = coroutine.running()
 	local threads = categorizedPromptThreads[category]
 
@@ -240,7 +246,9 @@ end
 
 function MonetizationService.listenForAssetRegistered(assetId: number, callback: (asset: Types.Asset) -> ()): Signal.Connection<>
 	if MonetizationService.isAsset(assetId) then
-		error(`Asset {assetId} is already registered.`)
+		warn(`Asset {assetId} is already registered.`)
+
+		return
 	end
 
 	if not assetRegisteredSignals[assetId] then
@@ -262,11 +270,13 @@ function MonetizationService.awaitAssetsAsync(assetIds: {number})
 	end
 
 	for _, assetId in assetIds do
-		if not MonetizationService.isAsset(assetId) then
-			MonetizationService.listenForAssetRegistered(assetId, try_resume)
-
-			tasks += 1
+		if MonetizationService.isAsset(assetId) then
+			continue
 		end
+		
+		MonetizationService.listenForAssetRegistered(assetId, try_resume)
+
+		tasks += 1
 	end
 
 	if tasks > 0 then
